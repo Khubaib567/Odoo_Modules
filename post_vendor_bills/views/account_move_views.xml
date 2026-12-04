@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_move_form_pdf_extract" model="ir.ui.view">
+        <field name="name">account.move.form.pdf.extract</field>
+        <field name="model">account.move</field>
+        <field name="inherit_id" ref="account.view_move_form"/>
+        <field name="arch" type="xml">
+            <!-- Add button in the top header -->
+            <xpath expr="//header" position="inside">
+                <button name="action_extract_pdf_data"
+                        string="Auto-Fill from PDF"
+                        type="object"
+                        class="btn-primary"
+                        invisible="move_type != 'in_invoice' or state != 'draft'"/>
+            </xpath>
+
+            <!-- Add PDF upload field inside the Vendor Bill form with on_change="1" -->
+            <xpath expr="//field[@name='ref']" position="after">
+                <field name="pdf_bill_file" filename="pdf_bill_filename" on_change="1" invisible="move_type != 'in_invoice'"/>
+                <field name="pdf_bill_filename" invisible="1"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>
