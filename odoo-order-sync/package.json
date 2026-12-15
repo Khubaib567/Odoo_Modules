@@ -1,0 +1,27 @@
+{
+  "name": "odoo-order-sync",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "migrate": "node src/db/migrate.js",
+    "start:api": "node --watch src/server.js",
+    "start:worker": "node src/worker.js",
+    "dev:api": "node --watch src/server.js",
+    "dev:worker": "node --watch src/worker.js",
+    "check": "node scripts/checkConnections.js",
+    "register-webhooks": "node scripts/registerWebhooks.js"
+  },
+  "dependencies": {
+    "bullmq": "^5.34.0",
+    "dotenv": "^16.4.5",
+    "express": "^4.21.0",
+    "ioredis": "^5.4.1",
+    "path": "^0.12.7",
+    "pg": "^8.13.0",
+    "pino": "^9.5.0"
+  }
+}
