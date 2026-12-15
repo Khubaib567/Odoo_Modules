@@ -43,7 +43,7 @@ export const config = {
   shopify: {
     store: storeHandle(env.SHOPIFY_STORE),
     clientId: env.SHOPIFY_CLIENT_ID,
-    clientSecret: env.SHOPIFY_CLIENT_WEBBOOK_SECRET, // also the webhook HMAC secret
+    clientSecret: env.SHOPIFY_CLIENT_SECRET, // also the webhook HMAC secret
     apiVersion: env.SHOPIFY_API_VERSION || '2026-10',
     locationId: env.SHOPIFY_LOCATION_ID || '',
     get enabled() {

@@ -128,7 +128,9 @@ export async function findOrCreatePartner(order) {
       name: name || email || `${order.source} customer`,
       email,
       phone,
-      company_type: 'person',
+      // company_type: 'person',
+      // With Odoo's core boolean field:
+      is_company: false,
       ...(await addressVals(order.billing)),
     })
   );

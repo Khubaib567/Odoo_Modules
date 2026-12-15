@@ -2,8 +2,17 @@
 import { config } from '../src/config.js';
 import * as shopify from '../src/clients/shopifyClient.js';
 import * as woo from '../src/clients/wooClient.js';
+import dotenv from 'dotenv';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 
-const publicUrl = (process.argv[2] || process.env.PUBLIC_URL || '').replace(/\/+$/, '');
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+dotenv.config({ path: path.resolve(__dirname, '../.secrets/.env') });
+
+console.log("Webhook URL: " , process.env.WEBHOOK_PUBLIC_URL)
+
+const publicUrl = (process.argv[2] || process.env.WEBHOOK_PUBLIC_URL || '').replace(/\/+$/, '');
 if (!publicUrl.startsWith('https://')) {
   console.error('Pass your public HTTPS base URL, e.g. https://sync.yourcompany.com');
   process.exit(1);
@@ -12,7 +21,7 @@ if (!publicUrl.startsWith('https://')) {
 if (config.shopify.enabled) {
   const callbackUrl = `${publicUrl}/webhooks/shopify`;
   const existing = await shopify.listWebhooks();
-  for (const topic of ['ORDERS_CREATE', 'ORDERS_UPDATED', 'ORDERS_CANCELLED', 'ORDERS_PAID']) {
+  for (const topic of ['ORDERS_CREATE', 'ORDERS_UPDATED', 'ORDERS_CANCELLED', 'ORDERS_PAID' , 'DRAFT_ORDERS_CREATE','DRAFT_ORDERS_UPDATE' , 'DRAFT_ORDERS_DELETE']) {
     const already = existing.some((w) => w.topic === topic && w.endpoint?.callbackUrl === callbackUrl);
     if (already) {
       console.log(`Shopify ${topic}: already registered`);

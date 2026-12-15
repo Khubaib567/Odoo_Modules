@@ -24,9 +24,12 @@ export async function getToken(force = false) {
   return tokenCache.token;
 }
 
+
+
 export async function graphql(query, variables = {}) {
   const { store, apiVersion } = config.shopify;
   let refreshed = false;
+  // console.log("API_KEY: " , await getToken())
   for (let attempt = 0; attempt < 4; attempt++) {
     let data;
     try {
@@ -170,7 +173,7 @@ export async function setAvailable(items) {
   for (let i = 0; i < quantities.length; i += 100) {
     const chunk = quantities.slice(i, i + 100);
     const res = await graphql(M_SET_QTY, {
-      input: { name: 'available', reason: 'correction', ignoreCompareQuantity: true, quantities: chunk },
+      input: { name: 'available', reason: 'correction', quantities: chunk },
     });
     const errs = res.inventorySetQuantities.userErrors;
     if (errs.length) result.errors.push(userErrorText(errs));

@@ -9,9 +9,16 @@ const dir = path.dirname(fileURLToPath(import.meta.url));
 
 export async function migrate() {
   assertEnv('databaseUrl');
+  const client = await pool.connect();
   const sql = fs.readFileSync(path.join(dir, 'schema.sql'), 'utf8');
-  await pool.query(sql);
-  logger.info('Database schema is up to date');
+  try {
+    await pool.query(sql);
+    logger.info('Database schema is up to date')
+  } finally {
+    await pool.query(sql);
+    logger.info('Database schema is up to date')
+    client.release();
+  }
 }
 
 // Allow `npm run migrate`

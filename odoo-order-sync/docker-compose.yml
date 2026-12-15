@@ -2,8 +2,8 @@ services:
   postgres:
     image: postgres:16-alpine
     environment:
-      POSTGRES_USER: sync_user
-      POSTGRES_PASSWORD: change-me
+      POSTGRES_USER: openpg
+      POSTGRES_PASSWORD: odoopwd
       POSTGRES_DB: order_sync
     volumes:
       - pgdata:/var/lib/postgresql/data
@@ -25,9 +25,9 @@ services:
   api:
     build: .
     command: ["node", "src/server.js"]
-    env_file: .env
+    env_file: .secrets/.env
     environment:
-      DATABASE_URL: postgres://sync_user:change-me@postgres:5432/order_sync
+      DATABASE_URL: postgres://openpg:odoopwd@postgres:5432/order_sync
       REDIS_URL: redis://redis:6379
     ports:
       - "3000:3000"
@@ -39,9 +39,9 @@ services:
   worker:
     build: .
     command: ["node", "src/worker.js"]
-    env_file: .env
+    env_file: .secrets/.env
     environment:
-      DATABASE_URL: postgres://sync_user:change-me@postgres:5432/order_sync
+      DATABASE_URL: postgres://openpg:odoopwd@postgres:5432/order_sync
       REDIS_URL: redis://redis:6379
     depends_on:
       postgres: { condition: service_healthy }

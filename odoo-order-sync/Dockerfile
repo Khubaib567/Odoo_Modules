@@ -1,7 +1,8 @@
 FROM node:22-alpine
 WORKDIR /app
-COPY package*.json ./
-RUN npm ci --omit=dev
+RUN corepack enable
+COPY package*.json pnpm-lock.yaml ./
+RUN npm install --frozen-lockfile --prod
 COPY src ./src
 COPY scripts ./scripts
 ENV NODE_ENV=production
