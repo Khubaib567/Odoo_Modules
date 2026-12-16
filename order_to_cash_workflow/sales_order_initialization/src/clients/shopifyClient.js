@@ -5,6 +5,8 @@
 import { config } from '../config.js';
 import { httpJson, sleep } from '../utils/http.js';
 import { HttpError } from '../utils/errors.js';
+import crypto from 'node:crypto';
+
 
 let tokenCache = { token: null, expiresAt: 0 };
 
@@ -151,8 +153,8 @@ async function inventoryItemIdBySku(sku) {
 }
 
 const M_SET_QTY = `
-mutation($input: InventorySetQuantitiesInput!) {
-  inventorySetQuantities(input: $input) {
+mutation($input: InventorySetQuantitiesInput! , $idempotencyKey: String!) {
+  inventorySetQuantities(input: $input) @idempotent(key: $idempotencyKey){
     userErrors { field message code }
   }
 }`;
@@ -168,11 +170,12 @@ export async function setAvailable(items) {
       result.missing.push(sku);
       continue;
     }
-    quantities.push({ inventoryItemId, locationId, quantity: Math.max(0, Math.floor(qty)) });
+    quantities.push({ inventoryItemId, locationId, quantity: Math.max(0, Math.floor(qty)) , changeFromQuantity: null });
   }
   for (let i = 0; i < quantities.length; i += 100) {
     const chunk = quantities.slice(i, i + 100);
     const res = await graphql(M_SET_QTY, {
+      idempotencyKey: crypto.randomUUID(),
       input: { name: 'available', reason: 'correction', quantities: chunk },
     });
     const errs = res.inventorySetQuantities.userErrors;
