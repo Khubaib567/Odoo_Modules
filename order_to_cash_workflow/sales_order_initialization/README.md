@@ -53,6 +53,21 @@ npm run start:worker        # terminal 2
 ```
 
 Docker: `docker compose up -d --build` (edit the Postgres password in `docker-compose.yml` first).
+`docker compose logs -f api worker` to log the messages for api worker container.
+`docker compose exec api node scripts/deleteWebhooks.js` delete the webhooks on Shopify & WooCommerce.
+`docker compose exec api node scripts/registerWebhooks.js` register the webhooks on Shopify & WooCommerce.
+`docker compose up -d --build --force-recreate api worker` rebuild the api & worker images on docker desktop.
+`docker compose exec api node scripts/checkConnections.js`
+check application connection status.
+
+PowerShell Command to Listen on linux interface host 0.0.0.0 & relies on localhost :
+
+`netsh interface portproxy add v4tov4 listenport=10004 listenaddress=0.0.0.0 connectport=10004 connectaddress=127.0.0.1`
+
+Allow Port 10004 through Windows Firewall for linux appication : 
+
+`New-NetFirewallRule -DisplayName "LocalWP Docker Access" -Direction Inbound -LocalPort 10004 -Protocol TCP -Action Allow`
+
 
 The schema is created automatically on start (`npm run migrate` runs it manually). Use a **separate** PostgreSQL database from Odoo's.
 
