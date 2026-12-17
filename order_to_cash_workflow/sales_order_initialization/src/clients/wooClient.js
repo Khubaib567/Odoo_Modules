@@ -1,21 +1,49 @@
 import { config } from '../config.js';
 import { httpJson } from '../utils/http.js';
 import { HttpError } from '../utils/errors.js';
+import crypto from 'crypto';
+import OAuth from 'oauth-1.0a';
 
 const base = () => `${config.woo.url}/wp-json/wc/v3`;
 
 async function wc(path, { method = 'GET', body, query = {} } = {}) {
-  const params = new URLSearchParams(query);
+
+  // 1.INITIALIZE OAUTH 1.0A WITH HMAC-SHA256
+  const oauth = OAuth({
+    consumer: {
+      key: config.woo.key,
+      secret: config.woo.secret,
+    },
+    signature_method: 'HMAC-SHA256',
+    hash_function(baseString, key) {
+      return crypto
+        .createHmac('sha256', key)
+        .update(baseString)
+        .digest('base64');
+    },
+  });
+
+  // 2. PREPARE THE PAYLOAD FOR SENDING REQUEST
+  const requestData = {
+    url: base(),
+    method: 'GET',
+  };
+
+  // 3. GENERATE THE OAUTH AUTHORIZATION HEADER
+  const authHeader = oauth.toHeader(oauth.authorize(requestData));
+  
+  // const params = new URLSearchParams(query);
   const headers = { 'Content-Type': 'application/json' };
   if (config.woo.url.startsWith('https://')) {
     headers.Authorization = 'Basic ' + Buffer.from(`${config.woo.key}:${config.woo.secret}`).toString('base64');
   } else {
-    // Plain HTTP (local development only): WooCommerce accepts keys as query parameters
-    params.set('consumer_key', config.woo.key);
-    params.set('consumer_secret', config.woo.secret);
+    // PLAIN HTTP (LOCAL DEVELOPMENT ONLY): WOOCOMMERCE ACCEPTS KEYS AS QUERY PARAMETERS
+    // params.set('consumer_key', config.woo.key);
+    // params.set('consumer_secret', config.woo.secret);
+    headers.Authorization = authHeader.Authorization
   }
-  const qs = params.toString();
-  const { data } = await httpJson(`${base()}${path}${qs ? `?${qs}` : ''}`, { method, headers, body });
+  // const qs = params.toString();
+  const { data } = await httpJson(`${base()}${path}`, { method, headers, body });
   return data;
 }
 
