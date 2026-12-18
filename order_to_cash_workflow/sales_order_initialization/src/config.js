@@ -1,6 +1,8 @@
 import path from 'node:path';
 import dotenv from 'dotenv';
 import { fileURLToPath } from 'node:url';
+import { syncLocalWpPortToEnv } from "../scripts/syncLocalWPortToEnv.js"
+
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 dotenv.config({ path: path.resolve(__dirname, '../.secrets/.env') });
@@ -18,6 +20,7 @@ const json = (v, d) => {
     throw new Error(`Invalid JSON in environment variable: ${v}`);
   }
 };
+
 const trimSlash = (u) => (u || '').replace(/\/+$/, '');
 const storeHandle = (s) =>
   (s || '').replace(/^https?:\/\//, '').replace(/\.myshopify\.com.*$/, '').replace(/\/.*$/, '');
@@ -52,7 +55,8 @@ export const config = {
   },
 
   woo: {
-    url: trimSlash(env.WOO_URL),
+    url: trimSlash(syncLocalWpPortToEnv()),
+    signatureUrl : env.WOO_SIGNATURE_URL,
     key: env.WOO_CONSUMER_KEY,
     secret: env.WOO_CONSUMER_SECRET,
     webhookSecret: env.WOO_WEBHOOK_SECRET,

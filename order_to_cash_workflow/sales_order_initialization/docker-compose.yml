@@ -30,7 +30,8 @@ services:
       DATABASE_URL: postgres://openpg:odoopwd@postgres:5432/order_sync
       REDIS_URL: redis://redis:6379
     extra_hosts:
-      - "wordpress-site.local:host-gateway"
+      - "host.docker.internal:host-gateway"
+      # - "localhost:host-gateway"
     ports:
       - "3000:3000"
     depends_on:
@@ -46,7 +47,8 @@ services:
       DATABASE_URL: postgres://openpg:odoopwd@postgres:5432/order_sync
       REDIS_URL: redis://redis:6379
     extra_hosts:
-      - "wordpress-site.local:host-gateway"
+      - "host.docker.internal:host-gateway"
+      # - "localhost:host-gateway"
     depends_on:
       postgres: { condition: service_healthy }
       redis: { condition: service_healthy }

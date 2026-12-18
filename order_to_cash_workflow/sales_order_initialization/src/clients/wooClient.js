@@ -8,7 +8,12 @@ const base = () => `${config.woo.url}/wp-json/wc/v3`;
 
 async function wc(path, { method = 'GET', body, query = {} } = {}) {
 
-  // 1.INITIALIZE OAUTH 1.0A WITH HMAC-SHA256
+  const normalizedMethod = method.toUpperCase();
+  
+  // 1. BUILD THE COMPLETE REQUEST URL
+  const url = new URL(`${base()}${path}`);
+  
+  // 2.INITIALIZE OAUTH 1.0A WITH HMAC-SHA256
   const oauth = OAuth({
     consumer: {
       key: config.woo.key,
@@ -23,27 +28,40 @@ async function wc(path, { method = 'GET', body, query = {} } = {}) {
     },
   });
 
-  // 2. PREPARE THE PAYLOAD FOR SENDING REQUEST
+  // 3. APPEND QUERY PARAMETERS BEFORE SIGNING
+  for (const [key, value] of Object.entries(query)) {
+    if (value !== undefined && value !== null) {
+      url.searchParams.set(key, String(value));
+    }
+  }
+
+  // 4. PREPARE THE PAYLOAD FOR SENDING REQUEST
   const requestData = {
-    url: base(),
-    method: 'GET',
+    url: config.woo.signatureUrl.toString(),
+    method: normalizedMethod,
   };
 
-  // 3. GENERATE THE OAUTH AUTHORIZATION HEADER
-  const authHeader = oauth.toHeader(oauth.authorize(requestData));
   
   // const params = new URLSearchParams(query);
-  const headers = { 'Content-Type': 'application/json' };
+  const headers = { 'Content-Type': 'application/json' , Accept: 'application/json' };
   if (config.woo.url.startsWith('https://')) {
-    headers.Authorization = 'Basic ' + Buffer.from(`${config.woo.key}:${config.woo.secret}`).toString('base64');
+    
+    const credentials = Buffer.from(
+      `${config.woo.key}:${config.woo.secret}`
+    ).toString('base64');
+    headers.Authorization = `Basic  ${credentials}`;
   } else {
     // PLAIN HTTP (LOCAL DEVELOPMENT ONLY): WOOCOMMERCE ACCEPTS KEYS AS QUERY PARAMETERS
     // params.set('consumer_key', config.woo.key);
     // params.set('consumer_secret', config.woo.secret);
+    // 5. GENERATE THE OAUTH AUTHORIZATION HEADER
+    const authHeader = oauth.toHeader(oauth.authorize(requestData));
     headers.Authorization = authHeader.Authorization
   }
   // const qs = params.toString();
-  const { data } = await httpJson(`${base()}${path}`, { method, headers, body });
+  const { data } 
+  
+  = await httpJson(url.toString(), { method, headers, body });
   return data;
 }
 
