@@ -3,6 +3,19 @@ import { httpJson } from '../utils/http.js';
 import { HttpError } from '../utils/errors.js';
 import crypto from 'crypto';
 import OAuth from 'oauth-1.0a';
+import { Agent } from 'undici';
+
+// Routes 'localhost' TCP connections to 'host.docker.internal' while keeping Host: localhost:10016
+// const dockerLocalDispatcher = new Agent({
+//   connect: {
+//     lookup: (hostname, options, callback) => {
+//       const target = hostname === 'localhost' ? 'host.docker.internal' : hostname;
+//       return dns.lookup(target, options, callback);
+//     },
+//   },
+// });
+
+// const isDockerLocal = () => config.woo.url.includes('host.docker.internal');
 
 const base = () => `${config.woo.url}/wp-json/wc/v3`;
 
@@ -36,8 +49,9 @@ async function wc(path, { method = 'GET', body, query = {} } = {}) {
   }
 
   // 4. PREPARE THE PAYLOAD FOR SENDING REQUEST
+  
   const requestData = {
-    url: config.woo.signatureUrl.toString(),
+    url: url.toString(),
     method: normalizedMethod,
   };
 
@@ -59,9 +73,11 @@ async function wc(path, { method = 'GET', body, query = {} } = {}) {
     headers.Authorization = authHeader.Authorization
   }
   // const qs = params.toString();
-  const { data } 
+  // console.log("URL PARAMS: " , url.toString());
+  // const { data } 
   
-  = await httpJson(url.toString(), { method, headers, body });
+  // = await httpJson("http://host.docker.internal:10015/wp-json/wc/v3", { method, headers, body });
+  const { data } = await httpJson(url.toString(), {  method, headers, body });
   return data;
 }
 

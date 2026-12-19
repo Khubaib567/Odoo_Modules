@@ -29,11 +29,19 @@ services:
     environment:
       DATABASE_URL: postgres://openpg:odoopwd@postgres:5432/order_sync
       REDIS_URL: redis://redis:6379
+      LOCALWP_SITES_JSON: /localwp/sites.json
     extra_hosts:
-      - "host.docker.internal:host-gateway"
-      # - "localhost:host-gateway"
+      # - "host.docker.internal:host-gateway"
+      - "localhost:host-gateway"
     ports:
       - "3000:3000"
+    volumes:
+      - .:/app
+      - /app/node_modules
+    # Mount your host's LocalWP sites.json as read-only
+      - ${APPDATA}/Local/sites.json:/localwp/sites.json:ro
+    # Explicitly mount .secrets so the container can read & write .env on your host
+      - ./.secrets:/app/.secrets
     depends_on:
       postgres: { condition: service_healthy }
       redis: { condition: service_healthy }
@@ -46,9 +54,17 @@ services:
     environment:
       DATABASE_URL: postgres://openpg:odoopwd@postgres:5432/order_sync
       REDIS_URL: redis://redis:6379
+      LOCALWP_SITES_JSON: /localwp/sites.json
     extra_hosts:
-      - "host.docker.internal:host-gateway"
-      # - "localhost:host-gateway"
+      # - "host.docker.internal:host-gateway"
+      - "localhost:host-gateway"
+    volumes:
+      - .:/app
+      - /app/node_modules
+    # Mount your host's LocalWP sites.json as read-only
+      - ${APPDATA}/Local/sites.json:/localwp/sites.json:ro
+    # Explicitly mount .secrets so the container can read & write .env on your host
+      - ./.secrets:/app/.secrets
     depends_on:
       postgres: { condition: service_healthy }
       redis: { condition: service_healthy }

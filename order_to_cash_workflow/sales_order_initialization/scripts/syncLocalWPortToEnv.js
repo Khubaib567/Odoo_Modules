@@ -10,9 +10,6 @@ if (fs.existsSync(ENV_FILE_PATH)) {
   dotenv.config({ path: ENV_FILE_PATH });
 }
 
-function isRunningInDocker() {
-  return fs.existsSync('/.dockerenv') || process.env.RUNNING_IN_DOCKER === 'true';
-}
 
 export function syncLocalWpPortToEnv({
   siteName = process.env.LOCALWP_SITE_NAME || 'Wordpress-site',
@@ -22,13 +19,7 @@ export function syncLocalWpPortToEnv({
 } = {}) {
   // 0. If running inside a Docker container (and sites.json isn't mounted), use the injected WOO_URL
   const customSitesPath = process.env.LOCALWP_SITES_JSON;
-  if (isRunningInDocker() && !customSitesPath) {
-    if (!process.env[envKey]) {
-      throw new Error(`Missing ${envKey} inside Docker container environment.`);
-    }
-    return process.env[envKey];
-  }
-
+ 
   if (!host) {
     throw new Error(`Missing ${envKey} in ../.secrets/.env (e.g., WOO_URL=http://host.docker.internal)`);
   }

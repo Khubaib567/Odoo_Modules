@@ -4,12 +4,13 @@ export const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 export async function httpJson(
   url,
-  { method = 'GET', headers = {}, body, timeoutMs = 30000, retries = 2 } = {}
+  { method = 'GET', headers = {}, body, dispatcher, timeoutMs = 30000, retries = 2 } = {}
 ) {
   for (let attempt = 0; ; attempt++) {
     const res = await fetch(url, {
       method,
       headers,
+      ...(dispatcher && { dispatcher }),
       body: body === undefined ? undefined : typeof body === 'string' ? body : JSON.stringify(body),
       signal: AbortSignal.timeout(timeoutMs),
     });
