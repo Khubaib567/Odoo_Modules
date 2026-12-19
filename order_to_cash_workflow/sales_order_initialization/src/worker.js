@@ -7,8 +7,8 @@ import { startOrderWorker } from './workers/orderWorker.js';
 import { startFulfillmentWorker } from './workers/fulfillmentWorker.js';
 import { startInventoryWorker } from './workers/inventoryWorker.js';
 
-assertEnv('databaseUrl', 'redisUrl', 'odoo.url', 'odoo.db', 'odoo.apiKey');
-await migrate();
+// assertEnv('databaseUrl', 'redisUrl', 'odoo.url', 'odoo.db', 'odoo.apiKey');
+// await migrate();
 
 const workers = [
   startOrderWorker(),

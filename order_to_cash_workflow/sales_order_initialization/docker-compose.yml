@@ -31,8 +31,8 @@ services:
       REDIS_URL: redis://redis:6379
       LOCALWP_SITES_JSON: /localwp/sites.json
     extra_hosts:
-      # - "host.docker.internal:host-gateway"
-      - "localhost:host-gateway"
+      - "host.docker.internal:host-gateway"
+      # - "localhost:host-gateway"
     ports:
       - "3000:3000"
     volumes:
@@ -56,8 +56,8 @@ services:
       REDIS_URL: redis://redis:6379
       LOCALWP_SITES_JSON: /localwp/sites.json
     extra_hosts:
-      # - "host.docker.internal:host-gateway"
-      - "localhost:host-gateway"
+      - "host.docker.internal:host-gateway"
+      # - "localhost:host-gateway"
     volumes:
       - .:/app
       - /app/node_modules

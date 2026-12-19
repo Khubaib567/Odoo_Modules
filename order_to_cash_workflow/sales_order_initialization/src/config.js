@@ -33,15 +33,15 @@ export const config = {
   redisUrl: env.REDIS_URL || 'redis://localhost:6379',
   slackWebhookUrl: env.SLACK_WEBHOOK_URL || '',
 
-  odoo: {
-    url: trimSlash(env.ODOO_URL),
-    db: env.ODOO_DB,
-    apiKey: env.ODOO_API_KEY,
-    journals: json(env.ODOO_JOURNALS, {}),
-    shippingSku: env.ODOO_SHIPPING_SKU || '',
-    autoInvoice: bool(env.ODOO_AUTO_INVOICE, true),
-    webhookSecret: env.ODOO_WEBHOOK_SECRET || '',
-  },
+  // odoo: {
+  //   url: trimSlash(env.ODOO_URL),
+  //   db: env.ODOO_DB,
+  //   apiKey: env.ODOO_API_KEY,
+  //   journals: json(env.ODOO_JOURNALS, {}),
+  //   shippingSku: env.ODOO_SHIPPING_SKU || '',
+  //   autoInvoice: bool(env.ODOO_AUTO_INVOICE, true),
+  //   webhookSecret: env.ODOO_WEBHOOK_SECRET || '',
+  // },
 
   shopify: {
     store: storeHandle(env.SHOPIFY_STORE),
@@ -56,7 +56,6 @@ export const config = {
 
   woo: {
     url: trimSlash(syncLocalWpPortToEnv()),
-    signatureUrl : env.WOO_SIGNATURE_URL,
     key: env.WOO_CONSUMER_KEY,
     secret: env.WOO_CONSUMER_SECRET,
     webhookSecret: env.WOO_WEBHOOK_SECRET,
